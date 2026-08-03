@@ -3,7 +3,10 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider } from './context/AuthContext';
 import { LoginPage } from './components/auth/LoginPage';
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
-import { Dashboard } from './pages/Dashboard';
+import { WorkspaceLayout } from './components/layout/WorkspaceLayout';
+import { UsersPage } from './pages/UsersPage';
+import { ChatsPage } from './pages/ChatsPage';
+import { ChannelsPage } from './pages/ChannelsPage';
 import './index.css';
 
 const queryClient = new QueryClient({
@@ -23,9 +26,16 @@ function App() {
           <Routes>
             <Route path="/login" element={<LoginPage />} />
             <Route element={<ProtectedRoute />}>
-              <Route path="/dashboard" element={<Dashboard />} />
+              <Route element={<WorkspaceLayout />}>
+                <Route index element={<Navigate to="/users" replace />} />
+                <Route path="users" element={<UsersPage />} />
+                <Route path="users/:userId" element={<UsersPage />} />
+                <Route path="chats" element={<ChatsPage />} />
+                <Route path="chats/:chatId" element={<ChatsPage />} />
+                <Route path="channels" element={<ChannelsPage />} />
+              </Route>
             </Route>
-            <Route path="*" element={<Navigate to="/dashboard" replace />} />
+            <Route path="*" element={<Navigate to="/users" replace />} />
           </Routes>
         </AuthProvider>
       </BrowserRouter>

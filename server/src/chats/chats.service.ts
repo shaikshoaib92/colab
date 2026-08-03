@@ -22,12 +22,13 @@ export class ChatsService {
   ) {}
 
   async createChat(createChatDto: CreateChatDto): Promise<Chat | null> {
-    const { userIds, ...chatData } = createChatDto;
+    const { userIds = [], ...chatData } = createChatDto;
     const chat = this.chatRepository.create(chatData);
     const savedChat = await this.chatRepository.save(chat);
 
-    if (userIds?.length) {
-      const chatUsers = userIds.map((userId) =>
+    const memberIds = Array.from(new Set([chatData.createdBy, ...userIds]));
+    if (memberIds.length) {
+      const chatUsers = memberIds.map((userId) =>
         this.chatUserRepository.create({
           chatId: savedChat.id,
           userId,
@@ -55,7 +56,7 @@ export class ChatsService {
   async findByUser(userId: string): Promise<Chat[]> {
     const chatUsers = await this.chatUserRepository.find({
       where: { userId },
-      relations: { chat: { chatUsers: { user: true } } },
+      relations: { chat: { chatUsers: { user: true }, creator: true } },
     });
     return chatUsers.map((cu) => cu.chat);
   }
@@ -93,7 +94,10 @@ export class ChatsService {
     });
   }
 
-  async markDelivered(messageId: string, userId: string): Promise<MessageReceipt> {
+  async markDelivered(
+    messageId: string,
+    userId: string,
+  ): Promise<MessageReceipt> {
     const existing = await this.messageReceiptRepository.findOne({
       where: { messageId, userId },
     });

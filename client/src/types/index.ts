@@ -6,6 +6,46 @@ export interface User {
   roleId: string;
 }
 
+export interface UserListItem {
+  id: string;
+  firstName: string;
+  lastName: string;
+  email: string | null;
+  profile: string | null;
+}
+
+export interface PaginationInfo {
+  page: number;
+  pageSize: number;
+  total: number;
+  hasMore: boolean;
+}
+
+export interface UsersResponse {
+  data: UserListItem[];
+  pagination: PaginationInfo;
+}
+
+export interface ChatUser {
+  id: string;
+  chatId: string;
+  userId: string;
+  user: UserListItem;
+  joinedAt: string;
+  leftAt: string | null;
+}
+
+export interface Chat {
+  id: string;
+  type: 'direct' | 'group';
+  name: string | null;
+  createdBy: string;
+  creator?: UserListItem;
+  chatUsers: ChatUser[];
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface LoginCredentials {
   email: string;
   password: string;

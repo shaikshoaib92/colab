@@ -1,5 +1,11 @@
 import { config } from '../config';
-import type { AuthResponse, LoginCredentials, User } from '../types';
+import type {
+  AuthResponse,
+  Chat,
+  LoginCredentials,
+  User,
+  UsersResponse,
+} from '../types';
 
 class ApiService {
   private baseUrl: string;
@@ -42,6 +48,23 @@ class ApiService {
 
   async getProfile(): Promise<User> {
     return this.request<User>('/auth/profile');
+  }
+
+  async getUsers(params: {
+    search?: string;
+    page?: number;
+    pageSize?: number;
+  }): Promise<UsersResponse> {
+    const query = new URLSearchParams();
+    if (params.search) query.set('search', params.search);
+    if (params.page) query.set('page', String(params.page));
+    if (params.pageSize) query.set('pageSize', String(params.pageSize));
+    const qs = query.toString();
+    return this.request<UsersResponse>(`/users${qs ? `?${qs}` : ''}`);
+  }
+
+  async getMyChats(): Promise<Chat[]> {
+    return this.request<Chat[]>('/chats/mine');
   }
 }
 

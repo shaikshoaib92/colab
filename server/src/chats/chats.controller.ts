@@ -6,10 +6,14 @@ import {
   Param,
   ParseUUIDPipe,
   Query,
+  UseGuards,
 } from '@nestjs/common';
 import { ChatsService } from './chats.service';
 import { CreateChatDto } from './dto/create-chat.dto';
 import { CreateMessageDto } from './dto/create-message.dto';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { CurrentUser } from '../auth/decorators/current-user.decorator';
+import { User } from '../users/entities/user.entity';
 
 @Controller('chats')
 export class ChatsController {
@@ -23,6 +27,12 @@ export class ChatsController {
   @Get()
   findAll() {
     return this.chatsService.findAll();
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('mine')
+  findMine(@CurrentUser() user: User) {
+    return this.chatsService.findByUser(user.id);
   }
 
   @Get(':id')
