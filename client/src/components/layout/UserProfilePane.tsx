@@ -2,10 +2,23 @@ import { Users } from 'lucide-react';
 import { PaneEmptyState } from '@/components/layout/PaneEmptyState';
 import { UserAvatar } from '@/components/UserAvatar';
 import { useUsers } from '@/hooks/useUsers';
+import { useEffect } from 'react';
+import { socket } from '@/lib/sockets';
 
 export const UserProfilePane = ({ userId }: { userId: string }) => {
   const { users } = useUsers('');
   const user = users.find((u) => u.id === userId);
+  useEffect(() => {
+    //TODO: cleanup
+    console.log("ChatPane mounted");
+    socket.connect();
+    socket.emit("joinRoom", "test");
+  if(!socket.connected) {
+    socket.once("connect", () => {
+      socket.emit("joinRoom", "test");
+    });
+  }
+  }, []);
 
   if (!user) {
     return (
@@ -16,6 +29,9 @@ export const UserProfilePane = ({ userId }: { userId: string }) => {
       />
     );
   }
+
+  
+
 
   return (
     <div className="flex h-full flex-col">
