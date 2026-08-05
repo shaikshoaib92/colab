@@ -2,7 +2,9 @@ import { config } from '../config';
 import type {
   AuthResponse,
   Chat,
+  CreateChatPayload,
   LoginCredentials,
+  Message,
   User,
   UsersResponse,
 } from '../types';
@@ -65,6 +67,17 @@ class ApiService {
 
   async getMyChats(): Promise<Chat[]> {
     return this.request<Chat[]>('/chats/mine');
+  }
+
+  async createChat(payload: CreateChatPayload): Promise<Chat> {
+    return this.request<Chat>('/chats', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  }
+
+  async getMessages(chatId: string): Promise<Message[]> {
+    return this.request<Message[]>(`/chats/${chatId}/messages`);
   }
 }
 

@@ -46,6 +46,29 @@ export interface Chat {
   updatedAt: string;
 }
 
+export interface Message {
+  id: string;
+  chatId: string;
+  senderId: string;
+  text: string | null;
+  createdAt: string;
+  sender?: UserListItem;
+}
+
+export interface CreateChatPayload {
+  id?: string;
+  type: 'direct' | 'group';
+  name?: string;
+  createdBy: string;
+  userIds?: string[];
+}
+
+export interface SendMessagePayload {
+  chatId: string;
+  senderId: string;
+  text: string;
+}
+
 export interface LoginCredentials {
   email: string;
   password: string;

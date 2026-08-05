@@ -1,8 +1,13 @@
+import { useEffect } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import { Hash, LogOut, MessageSquare, Users } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useLogout } from '@/hooks/useAuth';
+import { chatsKeys } from '@/hooks/useChats';
+import { socket } from '@/lib/sockets';
 import { cn } from '@/lib/utils';
+import type { Chat } from '@/types';
 import { UserAvatar } from '@/components/UserAvatar';
 import {
   Tooltip,
@@ -81,6 +86,20 @@ const UserMenu = () => {
 };
 
 export const WorkspaceLayout = () => {
+  const queryClient = useQueryClient();
+
+  useEffect(() => {
+    const onChatsUpdated = (data: { chatId: string }) => {
+      const cached = queryClient.getQueryData<Chat[]>(chatsKeys.mine);
+      if (cached?.some((c) => c.id === data.chatId)) return;
+      queryClient.invalidateQueries({ queryKey: chatsKeys.mine });
+    };
+    socket.on('chatsUpdated', onChatsUpdated);
+    return () => {
+      socket.off('chatsUpdated', onChatsUpdated);
+    };
+  }, [queryClient]);
+
   return (
     <TooltipProvider>
       <div className="flex h-screen overflow-hidden bg-background text-foreground">

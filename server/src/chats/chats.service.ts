@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
+import { randomUUID } from 'crypto';
 import { Repository } from 'typeorm';
 import { Chat } from './entities/chat.entity';
 import { ChatUser } from './entities/chat-user.entity';
@@ -22,8 +23,19 @@ export class ChatsService {
   ) {}
 
   async createChat(createChatDto: CreateChatDto): Promise<Chat | null> {
-    const { userIds = [], ...chatData } = createChatDto;
-    const chat = this.chatRepository.create(chatData);
+    const { userIds = [], id, ...chatData } = createChatDto;
+
+    if (id) {
+      const existing = await this.chatRepository.findOne({ where: { id } });
+      if (existing) {
+        return this.findOne(id);
+      }
+    }
+
+    const chat = this.chatRepository.create({
+      id: id ?? randomUUID(),
+      ...chatData,
+    });
     const savedChat = await this.chatRepository.save(chat);
 
     const memberIds = Array.from(new Set([chatData.createdBy, ...userIds]));
@@ -77,7 +89,11 @@ export class ChatsService {
 
   async sendMessage(createMessageDto: CreateMessageDto): Promise<Message> {
     const message = this.messageRepository.create(createMessageDto);
-    return this.messageRepository.save(message);
+    const saved = await this.messageRepository.save(message);
+    return this.messageRepository.findOne({
+      where: { id: saved.id },
+      relations: { sender: true },
+    }) as Promise<Message>;
   }
 
   async getMessages(

@@ -8,6 +8,10 @@ import {
 } from 'class-validator';
 
 export class CreateChatDto {
+  @IsUUID()
+  @IsOptional()
+  id?: string;
+
   @IsString()
   @IsIn(['direct', 'group'])
   type: string;

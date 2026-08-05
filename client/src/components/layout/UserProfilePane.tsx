@@ -1,24 +1,42 @@
-import { Users } from 'lucide-react';
+import { MessageSquare, Users } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { PaneEmptyState } from '@/components/layout/PaneEmptyState';
 import { UserAvatar } from '@/components/UserAvatar';
 import { useUsers } from '@/hooks/useUsers';
-import { useEffect } from 'react';
-import { socket } from '@/lib/sockets';
+import { useAuth } from '@/context/AuthContext';
+import { useChats } from '@/hooks/useChats';
+import { registerPendingChat } from '@/lib/pendingChats';
+import { Button } from '@/components/ui/button';
 
 export const UserProfilePane = ({ userId }: { userId: string }) => {
   const { users } = useUsers('');
+  const { user: currentUser } = useAuth();
+  const { data: chats } = useChats();
+  const navigate = useNavigate();
   const user = users.find((u) => u.id === userId);
-  useEffect(() => {
-    //TODO: cleanup
-    console.log("ChatPane mounted");
-    socket.connect();
-    socket.emit("joinRoom", "test");
-  if(!socket.connected) {
-    socket.once("connect", () => {
-      socket.emit("joinRoom", "test");
+
+  const handleStartChat = () => {
+    if (!currentUser || !user) return;
+
+    const existing = chats?.find(
+      (chat) =>
+        chat.type === 'direct' &&
+        chat.chatUsers.some((cu) => cu.userId === currentUser.id) &&
+        chat.chatUsers.some((cu) => cu.userId === user.id),
+    );
+
+    if (existing) {
+      navigate(`/chats/${existing.id}`);
+      return;
+    }
+
+    const chatId = crypto.randomUUID();
+    registerPendingChat(chatId, {
+      otherUserId: user.id,
+      otherName: `${user.firstName} ${user.lastName}`.trim(),
     });
-  }
-  }, []);
+    navigate(`/chats/${chatId}`);
+  };
 
   if (!user) {
     return (
@@ -29,9 +47,6 @@ export const UserProfilePane = ({ userId }: { userId: string }) => {
       />
     );
   }
-
-  
-
 
   return (
     <div className="flex h-full flex-col">
@@ -50,9 +65,14 @@ export const UserProfilePane = ({ userId }: { userId: string }) => {
             </p>
           </div>
         </div>
-        <p className="mt-4 text-center text-sm text-muted-foreground">
-          Conversations with this user are not available yet.
-        </p>
+        {currentUser?.id !== user.id && (
+          <div className="flex justify-center">
+            <Button onClick={handleStartChat}>
+              <MessageSquare />
+              Message
+            </Button>
+          </div>
+        )}
       </div>
     </div>
   );

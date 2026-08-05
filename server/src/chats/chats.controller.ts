@@ -10,7 +10,6 @@ import {
 } from '@nestjs/common';
 import { ChatsService } from './chats.service';
 import { CreateChatDto } from './dto/create-chat.dto';
-import { CreateMessageDto } from './dto/create-message.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { User } from '../users/entities/user.entity';
@@ -59,11 +58,6 @@ export class ChatsController {
     @Param('userId', ParseUUIDPipe) userId: string,
   ) {
     return this.chatsService.removeUser(chatId, userId);
-  }
-
-  @Post('messages')
-  sendMessage(@Body() createMessageDto: CreateMessageDto) {
-    return this.chatsService.sendMessage(createMessageDto);
   }
 
   @Get(':chatId/messages')
