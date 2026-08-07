@@ -7,6 +7,7 @@ import { WorkspaceLayout } from './components/layout/WorkspaceLayout';
 import { UsersPage } from './pages/UsersPage';
 import { ChatsPage } from './pages/ChatsPage';
 import { ChannelsPage } from './pages/ChannelsPage';
+import { Toaster } from './components/ui/toast';
 import './index.css';
 
 const queryClient = new QueryClient({
@@ -39,6 +40,7 @@ function App() {
           </Routes>
         </AuthProvider>
       </BrowserRouter>
+      <Toaster />
     </QueryClientProvider>
   );
 }

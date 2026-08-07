@@ -9,6 +9,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ChatsService } from './chats.service';
+import { MessageService } from './message.service';
 import { CreateChatDto } from './dto/create-chat.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
@@ -16,7 +17,10 @@ import { User } from '../users/entities/user.entity';
 
 @Controller('chats')
 export class ChatsController {
-  constructor(private readonly chatsService: ChatsService) {}
+  constructor(
+    private readonly chatsService: ChatsService,
+    private readonly messageService: MessageService,
+  ) {}
 
   @Post()
   createChat(@Body() createChatDto: CreateChatDto) {
@@ -66,7 +70,7 @@ export class ChatsController {
     @Query('limit') limit?: number,
     @Query('offset') offset?: number,
   ) {
-    return this.chatsService.getMessages(chatId, limit, offset);
+    return this.messageService.getMessages(chatId, limit, offset);
   }
 
   @Post('messages/:messageId/deliver')

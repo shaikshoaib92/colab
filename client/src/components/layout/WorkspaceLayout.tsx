@@ -4,10 +4,12 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Hash, LogOut, MessageSquare, Users } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useLogout } from '@/hooks/useAuth';
+import { usePresenceHeartbeat } from '@/hooks/usePresenceHeartbeat';
 import { chatsKeys } from '@/hooks/useChats';
 import { socket } from '@/lib/sockets';
 import { cn } from '@/lib/utils';
-import type { Chat } from '@/types';
+import { toast } from '@/components/ui/toast';
+import type { Chat, NotificationPayload } from '@/types';
 import { UserAvatar } from '@/components/UserAvatar';
 import {
   Tooltip,
@@ -87,6 +89,7 @@ const UserMenu = () => {
 
 export const WorkspaceLayout = () => {
   const queryClient = useQueryClient();
+  usePresenceHeartbeat();
 
   useEffect(() => {
     const onChatsUpdated = (data: { chatId: string }) => {
@@ -94,9 +97,17 @@ export const WorkspaceLayout = () => {
       if (cached?.some((c) => c.id === data.chatId)) return;
       queryClient.invalidateQueries({ queryKey: chatsKeys.mine });
     };
+    const onNotification = (notification: NotificationPayload) => {
+      toast({
+        title: notification.senderName,
+        description: notification.preview,
+      });
+    };
     socket.on('chatsUpdated', onChatsUpdated);
+    socket.on('notification', onNotification);
     return () => {
       socket.off('chatsUpdated', onChatsUpdated);
+      socket.off('notification', onNotification);
     };
   }, [queryClient]);
 

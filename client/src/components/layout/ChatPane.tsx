@@ -6,6 +6,7 @@ import { useChats, chatsKeys } from '@/hooks/useChats';
 import { useMessages } from '@/hooks/useMessages';
 import { api } from '@/services/api';
 import { socket } from '@/lib/sockets';
+import { setActiveRoomId } from '@/lib/presence';
 import {
   getPendingChat,
   removePendingChat,
@@ -35,11 +36,13 @@ export const ChatPane = ({ chatId }: { chatId: string }) => {
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    setActiveRoomId(chatId);
     socket.connect();
+    const onConnect = () => socket.emit('joinRoom', chatId);
     if (socket.connected) {
       socket.emit('joinRoom', chatId);
     } else {
-      socket.once('connect', () => socket.emit('joinRoom', chatId));
+      socket.once('connect', onConnect);
     }
 
     const onNewMessage = (message: Message) => {
@@ -51,7 +54,10 @@ export const ChatPane = ({ chatId }: { chatId: string }) => {
 
     socket.on('newMessage', onNewMessage);
     return () => {
+      socket.off('connect', onConnect);
+      socket.emit('leaveRoom');
       socket.off('newMessage', onNewMessage);
+      setActiveRoomId(null);
     };
   }, [chatId]);
 

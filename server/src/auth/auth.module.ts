@@ -33,6 +33,6 @@ import { RolesModule } from '../roles/roles.module';
   controllers: [AuthController],
   providers: [AuthService, JwtStrategy, LocalStrategy // , GoogleStrategy
   ],
-  exports: [AuthService],
+  exports: [AuthService, JwtModule],
 })
 export class AuthModule {}

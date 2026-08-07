@@ -10,7 +10,10 @@ import { RolesModule } from './roles/roles.module';
 import { PermissionsModule } from './permissions/permissions.module';
 import { ChatsModule } from './chats/chats.module';
 import { AuthModule } from './auth/auth.module';
-import { SocketGateway } from './socket.gateway';
+import { PresenceModule } from './presence/presence.module';
+import { NotificationModule } from './notification/notification.module';
+import { SocketServerModule } from './socket/socket-server.module';
+import { SocketModule } from './socket/socket.module';
 
 @Module({
   imports: [
@@ -27,8 +30,12 @@ import { SocketGateway } from './socket.gateway';
     PermissionsModule,
     ChatsModule,
     AuthModule,
+    PresenceModule,
+    NotificationModule,
+    SocketServerModule,
+    SocketModule,
   ],
   controllers: [AppController],
-  providers: [AppService, SocketGateway],
+  providers: [AppService],
 })
 export class AppModule {}
